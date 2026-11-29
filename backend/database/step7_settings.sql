@@ -1,4 +1,4 @@
--- Step 7: admin-editable settings (booking rules)
+-- Step 7: admin settings (key/value)
 USE paf_iast_social;
 
 CREATE TABLE IF NOT EXISTS settings (
@@ -11,5 +11,4 @@ CREATE TABLE IF NOT EXISTS settings (
 
 INSERT IGNORE INTO settings (setting_key, setting_value) VALUES
   ('booking.max_days_ahead', '7'),
-  ('booking.max_per_day.sports', '2'),
-  ('booking.max_per_day.library_room', '2');
+  ('booking.max_per_day', '2');
