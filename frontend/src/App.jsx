@@ -12,6 +12,7 @@ import AdminFacilities from './pages/AdminFacilities.jsx'
 import AdminSocieties from './pages/AdminSocieties.jsx'
 import ManageEvents from './pages/ManageEvents.jsx'
 import SportsBooking from './pages/SportsBooking.jsx'
+import LibraryBooking from './pages/LibraryBooking.jsx'
 import Events from './pages/Events.jsx'
 
 export default function App() {
@@ -25,7 +26,7 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="societies" element={<Events />} />
           <Route path="sports" element={<SportsBooking />} />
-          <Route path="library" element={<ComingSoon title="Library Rooms" />} />
+          <Route path="library" element={<LibraryBooking />} />
           <Route path="menus" element={<ComingSoon title="Menus" />} />
 
           <Route element={<OrganiserRoute />}>
