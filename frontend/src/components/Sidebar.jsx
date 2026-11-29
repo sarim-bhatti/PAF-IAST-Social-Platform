@@ -1,0 +1,76 @@
+import { NavLink } from 'react-router-dom'
+import Icon from './Icon.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+
+// PLACEHOLDER: set the real Campus Connect link later in frontend/.env as VITE_CAMPUS_CONNECT_URL
+const CAMPUS_CONNECT_URL = import.meta.env.VITE_CAMPUS_CONNECT_URL || '#'
+
+const links = [
+  { to: '/', label: 'Dashboard', icon: 'home', end: true },
+  { to: '/societies', label: 'Societies & Events', icon: 'groups' },
+  { to: '/sports', label: 'Sports Booking', icon: 'sports' },
+  { to: '/library', label: 'Library Rooms', icon: 'library' },
+  { to: '/menus', label: 'Menus', icon: 'menu' },
+]
+
+const navClass = ({ isActive }) => `nav${isActive ? ' active' : ''}`
+
+export default function Sidebar() {
+  const { user } = useAuth()
+  const isAdmin = user.role === 'admin'
+  const isOrganiser = isAdmin || user.role === 'society_rep'
+
+  return (
+    <aside className="side">
+      <div className="brand">
+        <div className="brand-logo">PI</div>
+        <div className="brand-text">PAF-IAST<span>Social Platform</span></div>
+      </div>
+
+      {links.map((item) => (
+        <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
+          <Icon name={item.icon} />
+          {item.label}
+        </NavLink>
+      ))}
+
+      <a className="nav" href={CAMPUS_CONNECT_URL} target="_blank" rel="noopener noreferrer">
+        <Icon name="link" />
+        Campus Connect
+      </a>
+
+      {isOrganiser && (
+        <>
+          <div className="side-label">ORGANISE</div>
+          <NavLink to="/manage/events" className={navClass}>
+            <Icon name="groups" />
+            Manage events
+          </NavLink>
+        </>
+      )}
+
+      {isAdmin && (
+        <>
+          <div className="side-label">ADMIN</div>
+          <NavLink to="/admin/users" className={navClass}>
+            <Icon name="groups" />
+            Manage users
+          </NavLink>
+          <NavLink to="/admin/facilities" className={navClass}>
+            <Icon name="sports" />
+            Manage facilities
+          </NavLink>
+          <NavLink to="/admin/societies" className={navClass}>
+            <Icon name="groups" />
+            Manage societies
+          </NavLink>
+        </>
+      )}
+
+      <div className="side-label">COMING IN LATER PHASES</div>
+      <span className="nav soon">Blood Donors</span>
+      <span className="nav soon">Home Food Orders</span>
+      <span className="nav soon">Transport</span>
+    </aside>
+  )
+}

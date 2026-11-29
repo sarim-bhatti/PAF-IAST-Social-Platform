@@ -1,0 +1,48 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const cookieParser = require('cookie-parser');
+const rateLimit = require('express-rate-limit');
+
+const { clientUrl } = require('./config/env');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+const healthRoutes = require('./modules/health/health.routes');
+const authRoutes = require('./modules/auth/auth.routes');
+const adminRoutes = require('./modules/admin/admin.routes');
+const facilityRoutes = require('./modules/facilities/facilities.routes');
+const reservationRoutes = require('./modules/reservations/reservations.routes');
+const societyRoutes = require('./modules/societies/societies.routes');
+const eventRoutes = require('./modules/events/events.routes');
+
+const app = express();
+
+app.use(helmet());                                              // safer HTTP headers
+app.use(cors({ origin: clientUrl, credentials: true }));        // only our React app, with cookies
+app.use(express.json({ limit: '1mb' }));                        // read JSON request bodies
+app.use(cookieParser());                                        // read cookies
+app.use(morgan('dev'));                                         // log each request
+
+// Slow down guessing of passwords: max 30 tries per 15 minutes per IP.
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many attempts. Please try again in a few minutes.' },
+});
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
+
+app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/facilities', facilityRoutes);
+app.use('/api/reservations', reservationRoutes);
+app.use('/api/societies', societyRoutes);
+app.use('/api/events', eventRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+module.exports = app;
