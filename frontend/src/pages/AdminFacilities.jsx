@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import api, { getErrorMessages } from '../api/client.js'
 
-const EMPTY = { type: 'sports', name: '', location: '', description: '', openHour: 8, closeHour: 22 }
+const EMPTY = { type: 'sports', name: '', location: '', description: '', capacity: '', openHour: 8, closeHour: 22 }
 
 export default function AdminFacilities() {
   const [facilities, setFacilities] = useState([])
@@ -31,6 +31,7 @@ export default function AdminFacilities() {
     setEditingId(f.id)
     setForm({
       type: f.type, name: f.name, location: f.location || '', description: f.description || '',
+      capacity: f.capacity === null ? '' : String(f.capacity),
       openHour: f.openHour, closeHour: f.closeHour,
     })
     setErrors([])
@@ -45,9 +46,15 @@ export default function AdminFacilities() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    const isLibrary = form.type === 'library_room'
+    const capacityNumber = form.capacity === '' ? null : Number(form.capacity)
+
     const problems = []
     if (form.name.trim().length < 2) problems.push('Name must be at least 2 characters.')
     if (form.openHour >= form.closeHour) problems.push('Opening hour must be earlier than closing hour.')
+    if (isLibrary && (capacityNumber === null || !Number.isInteger(capacityNumber) || capacityNumber < 1 || capacityNumber > 100)) {
+      problems.push('Library rooms need a capacity between 1 and 100.')
+    }
     if (problems.length > 0) {
       setErrors(problems)
       return
@@ -58,6 +65,7 @@ export default function AdminFacilities() {
         name: form.name.trim(),
         location: form.location.trim() || null,
         description: form.description.trim() || null,
+        capacity: isLibrary ? capacityNumber : null,
         openHour: form.openHour,
         closeHour: form.closeHour,
       }
@@ -88,7 +96,7 @@ export default function AdminFacilities() {
     <>
       <div>
         <h1 className="page-title">Manage facilities</h1>
-        <p className="page-sub">Add sports facilities and library rooms, change opening hours, or switch them off.</p>
+        <p className="page-sub">Add sports facilities and library rooms, change opening hours, or switch them off to block them.</p>
       </div>
 
       <form className="card" onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -111,6 +119,11 @@ export default function AdminFacilities() {
           <label className="field"><span>Location</span>
             <input value={form.location} onChange={update('location')} placeholder="Sports Complex" />
           </label>
+          {form.type === 'library_room' && (
+            <label className="field"><span>Capacity (seats)</span>
+              <input type="number" min="1" max="100" value={form.capacity} onChange={update('capacity')} />
+            </label>
+          )}
           <label className="field"><span>Opens at</span>
             <select value={form.openHour} onChange={update('openHour', true)}>
               {hours.slice(0, 24).map((h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
@@ -140,7 +153,7 @@ export default function AdminFacilities() {
         ) : (
           <table className="table">
             <thead>
-              <tr><th>Name</th><th>Type</th><th>Location</th><th>Hours</th><th>Status</th><th>Actions</th></tr>
+              <tr><th>Name</th><th>Type</th><th>Location</th><th>Seats</th><th>Hours</th><th>Status</th><th>Actions</th></tr>
             </thead>
             <tbody>
               {facilities.map((f) => (
@@ -148,6 +161,7 @@ export default function AdminFacilities() {
                   <td>{f.name}</td>
                   <td>{f.type === 'sports' ? 'Sports' : 'Library room'}</td>
                   <td>{f.location || '-'}</td>
+                  <td>{f.capacity ?? '-'}</td>
                   <td>{String(f.openHour).padStart(2, '0')}:00 - {String(f.closeHour).padStart(2, '0')}:00</td>
                   <td><span className={`badge ${f.isActive ? 'green' : 'red'}`}>{f.isActive ? 'Active' : 'Off'}</span></td>
                   <td>

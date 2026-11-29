@@ -14,6 +14,8 @@ const facilityRoutes = require('./modules/facilities/facilities.routes');
 const reservationRoutes = require('./modules/reservations/reservations.routes');
 const societyRoutes = require('./modules/societies/societies.routes');
 const eventRoutes = require('./modules/events/events.routes');
+const settingsRoutes = require('./modules/settings/settings.routes');
+const auditRoutes = require('./modules/audit/audit.routes');
 
 const app = express();
 
@@ -41,6 +43,8 @@ app.use('/api/facilities', facilityRoutes);
 app.use('/api/reservations', reservationRoutes);
 app.use('/api/societies', societyRoutes);
 app.use('/api/events', eventRoutes);
+app.use('/api/settings', settingsRoutes);
+app.use('/api/audit', auditRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

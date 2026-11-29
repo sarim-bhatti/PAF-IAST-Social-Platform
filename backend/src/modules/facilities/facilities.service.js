@@ -9,6 +9,7 @@ function toFacility(row) {
     name: row.name,
     location: row.location,
     description: row.description,
+    capacity: row.capacity,
     openHour: row.open_hour,
     closeHour: row.close_hour,
     isActive: Boolean(row.is_active),
@@ -40,13 +41,14 @@ async function create(userId, data) {
   if (existing.length > 0) throw new HttpError(409, 'A facility with this name already exists.');
 
   const [result] = await pool.query(
-    `INSERT INTO facilities (type, name, location, description, open_hour, close_hour)
-     VALUES (:type, :name, :location, :description, :openHour, :closeHour)`,
+    `INSERT INTO facilities (type, name, location, description, capacity, open_hour, close_hour)
+     VALUES (:type, :name, :location, :description, :capacity, :openHour, :closeHour)`,
     {
       type: data.type,
       name: data.name,
       location: data.location || null,
       description: data.description || null,
+      capacity: data.capacity || null,
       openHour: data.openHour,
       closeHour: data.closeHour,
     }
@@ -62,9 +64,14 @@ async function update(userId, id, data) {
   const closeHour = data.closeHour ?? current.closeHour;
   if (openHour >= closeHour) throw new HttpError(400, 'Opening hour must be earlier than closing hour.');
 
+  const capacity = data.capacity !== undefined ? data.capacity : current.capacity;
+  if (current.type === 'library_room' && !capacity) {
+    throw new HttpError(400, 'Library rooms need a capacity (number of seats).');
+  }
+
   await pool.query(
     `UPDATE facilities SET
-       name = :name, location = :location, description = :description,
+       name = :name, location = :location, description = :description, capacity = :capacity,
        open_hour = :openHour, close_hour = :closeHour, is_active = :isActive
      WHERE id = :id`,
     {
@@ -72,6 +79,7 @@ async function update(userId, id, data) {
       name: data.name ?? current.name,
       location: data.location !== undefined ? data.location : current.location,
       description: data.description !== undefined ? data.description : current.description,
+      capacity: capacity || null,
       openHour,
       closeHour,
       isActive: (data.isActive ?? current.isActive) ? 1 : 0,

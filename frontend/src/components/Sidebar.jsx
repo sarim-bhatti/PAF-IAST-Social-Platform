@@ -19,6 +19,7 @@ export default function Sidebar() {
   const { user } = useAuth()
   const isAdmin = user.role === 'admin'
   const isOrganiser = isAdmin || user.role === 'society_rep'
+  const isManager = isAdmin || user.role === 'facility_admin'
 
   return (
     <aside className="side">
@@ -49,6 +50,20 @@ export default function Sidebar() {
         </>
       )}
 
+      {isManager && (
+        <>
+          <div className="side-label">FACILITIES</div>
+          <NavLink to="/admin/facilities" className={navClass}>
+            <Icon name="sports" />
+            Manage facilities
+          </NavLink>
+          <NavLink to="/admin/bookings" className={navClass}>
+            <Icon name="library" />
+            Bookings overview
+          </NavLink>
+        </>
+      )}
+
       {isAdmin && (
         <>
           <div className="side-label">ADMIN</div>
@@ -56,13 +71,17 @@ export default function Sidebar() {
             <Icon name="groups" />
             Manage users
           </NavLink>
-          <NavLink to="/admin/facilities" className={navClass}>
-            <Icon name="sports" />
-            Manage facilities
-          </NavLink>
           <NavLink to="/admin/societies" className={navClass}>
             <Icon name="groups" />
             Manage societies
+          </NavLink>
+          <NavLink to="/admin/audit" className={navClass}>
+            <Icon name="menu" />
+            Audit log
+          </NavLink>
+          <NavLink to="/admin/settings" className={navClass}>
+            <Icon name="home" />
+            Settings
           </NavLink>
         </>
       )}

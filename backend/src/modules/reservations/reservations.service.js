@@ -2,10 +2,9 @@ const { pool } = require('../../config/db');
 const HttpError = require('../../utils/httpError');
 const { logAction } = require('../../utils/audit');
 const { nowInPakistan, addDays } = require('../../utils/time');
+const { getBookingRules } = require('../settings/settings.service');
 
-// ASSUMPTIONS (change here if the rules change)
-const MAX_DAYS_AHEAD = 7;
-const MAX_PER_USER_PER_DAY = 2;
+const TYPE_LABEL = { sports: 'sports', library_room: 'library room' };
 
 function isRealDate(dateStr) {
   const d = new Date(`${dateStr}T00:00:00Z`);
@@ -67,17 +66,23 @@ async function create(user, { facilityId, date, hour }) {
   }
   if (!isRealDate(date)) throw new HttpError(400, 'Invalid date.');
 
+  // Booking rules are set by the admin (Settings page).
+  const rules = await getBookingRules();
+
   const now = nowInPakistan();
   if (date < now.date || (date === now.date && hour <= now.hour)) {
     throw new HttpError(400, 'You cannot book a time that has already started.');
   }
-  if (date > addDays(now.date, MAX_DAYS_AHEAD)) {
-    throw new HttpError(400, `You can book at most ${MAX_DAYS_AHEAD} days ahead.`);
+  if (date > addDays(now.date, rules.maxDaysAhead)) {
+    throw new HttpError(400, `You can book at most ${rules.maxDaysAhead} days ahead.`);
   }
 
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
+     // Lock this student's row first, so several requests from the same student
+    // (for different facilities) are handled one after another and cannot beat the daily limit.
+    await connection.query('SELECT id FROM users WHERE id = :id FOR UPDATE', { id: user.id });
 
     // Lock this facility's row so two people cannot book at the same moment.
     const [facilities] = await connection.query(
@@ -91,13 +96,20 @@ async function create(user, { facilityId, date, hour }) {
       throw new HttpError(400, 'This facility is closed at that hour.');
     }
 
+    // Daily limit, counted only for facilities of the same type.
+    const limit = rules.maxPerDay[facility.type] ?? 2;
     const [mine] = await connection.query(
-      `SELECT COUNT(*) AS total FROM reservations
-       WHERE user_id = :userId AND slot_date = :date AND status IN ('confirmed', 'completed')`,
-      { userId: user.id, date }
+      `SELECT COUNT(*) AS total
+       FROM reservations r JOIN facilities f ON f.id = r.facility_id
+       WHERE r.user_id = :userId AND r.slot_date = :date AND f.type = :type
+         AND r.status IN ('confirmed', 'completed')`,
+      { userId: user.id, date, type: facility.type }
     );
-    if (mine[0].total >= MAX_PER_USER_PER_DAY) {
-      throw new HttpError(409, `You can book at most ${MAX_PER_USER_PER_DAY} slots per day.`);
+    if (mine[0].total >= limit) {
+      throw new HttpError(
+        409,
+        `You can book at most ${limit} ${TYPE_LABEL[facility.type]} slot${limit === 1 ? '' : 's'} per day.`
+      );
     }
 
     const [taken] = await connection.query(
@@ -152,13 +164,14 @@ async function listMine(userId) {
 }
 
 // All bookings, for admin and facility_admin only (names are visible here).
-async function listAll({ date, facilityId }) {
+async function listAll({ date, facilityId, status }) {
   const [rows] = await pool.query(
     `${SELECT_RESERVATION}
      WHERE (:date IS NULL OR r.slot_date = :date)
        AND (:facilityId IS NULL OR r.facility_id = :facilityId)
+       AND (:status IS NULL OR r.status = :status)
      ORDER BY r.slot_date DESC, r.slot_hour DESC LIMIT 300`,
-    { date: date || null, facilityId: facilityId || null }
+    { date: date || null, facilityId: facilityId || null, status: status || null }
   );
   return rows.map(toReservation);
 }
