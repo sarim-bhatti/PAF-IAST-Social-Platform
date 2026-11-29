@@ -115,3 +115,8 @@ a { color: var(--primary); }
 .slot:disabled { cursor: not-allowed; }
 .alert.ok { background: var(--success-bg); color: var(--success-text); }
 .alert.warn { background: var(--warn-bg); color: var(--warn-text); }
+/* Event cards */
+.event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.event-card { display: flex; flex-direction: column; gap: 8px; }
+.event-title { margin: 0; font-size: 17px; }
+.event-desc { margin: 4px 0; font-size: 14px; color: var(--text); }
