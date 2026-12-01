@@ -9,6 +9,7 @@ const AREAS = [
   { value: 'facility', label: 'Facilities' },
   { value: 'reservation', label: 'Bookings' },
   { value: 'settings', label: 'Settings' },
+    { value: 'menu', label: 'Menus' },
 ]
 
 function prettyTime(value) {

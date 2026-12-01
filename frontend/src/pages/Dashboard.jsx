@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import api from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { todayInPakistan, prettyDate, hourRange } from '../utils/dates.js'
+import { todayDayNumber, itemIsOnDay } from '../utils/menuDay.js'
 
 function prettyStart(startsAt) {
   const d = new Date(startsAt)
@@ -14,6 +15,7 @@ export default function Dashboard() {
   const [backend, setBackend] = useState('checking') // 'checking' | 'connected' | 'offline'
   const [events, setEvents] = useState([])
   const [bookings, setBookings] = useState([])
+  const [menuToday, setMenuToday] = useState(null) // { cafeteria: n, mess: n } or null
 
   useEffect(() => {
     api.get('/health')
@@ -26,6 +28,19 @@ export default function Dashboard() {
     api.get('/reservations/mine')
       .then((res) => setBookings(res.data.reservations.filter((r) => r.status === 'confirmed' && r.date >= today)))
       .catch(() => {})
+
+    // Count today's available menu items for every visible outlet.
+    const day = todayDayNumber()
+    api.get('/menus/outlets')
+      .then(async (res) => {
+        const counts = { cafeteria: 0, mess: 0 }
+        await Promise.all(res.data.outlets.map(async (o) => {
+          const r = await api.get(`/menus/outlets/${o.id}/items`)
+          counts[o.type] += r.data.items.filter((i) => i.isAvailable && itemIsOnDay(i, day)).length
+        }))
+        setMenuToday(counts)
+      })
+      .catch(() => setMenuToday(null))
   }, [])
 
   const statusBadge = {
@@ -60,8 +75,17 @@ export default function Dashboard() {
         </div>
         <div className="card" style={{ background: '#FFF3DC', borderColor: '#F6E2B5' }}>
           <div className="stat-label">Today's menu</div>
-          <div className="stat-value" style={{ color: '#7A4A00', fontSize: 18, marginTop: 10 }}>Cafeteria &amp; Mess</div>
-          <div className="stat-note">coming in a later phase</div>
+          {menuToday === null ? (
+            <div className="stat-note" style={{ marginTop: 10 }}>Menu is not available right now.</div>
+          ) : (
+            <>
+              <div className="stat-value" style={{ color: '#7A4A00', fontSize: 18, marginTop: 10 }}>
+                Cafeteria {menuToday.cafeteria} · Mess {menuToday.mess}
+              </div>
+              <div className="stat-note">items available today</div>
+            </>
+          )}
+          <Link className="link-btn" to="/menus">See the menus</Link>
         </div>
       </section>
 

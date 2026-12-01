@@ -3,6 +3,7 @@ const HttpError = require('../../utils/httpError');
 const { logAction } = require('../../utils/audit');
 const { nowInPakistan, addDays } = require('../../utils/time');
 const { getBookingRules } = require('../settings/settings.service');
+const { notify } = require('../../utils/notify');
 
 const TYPE_LABEL = { sports: 'sports', library_room: 'library room' };
 
@@ -204,7 +205,18 @@ async function cancel(user, id) {
     { id }
   );
   await logAction({ userId: user.id, action: 'reservation.cancel', targetType: 'reservation', targetId: id });
-  return getOne(id);
+  const updated = await getOne(id);
+
+  // If an admin or facility admin cancelled someone else's booking, tell that student.
+  if (booking.user_id !== user.id) {
+    await notify(booking.user_id, {
+      type: 'booking.cancelled',
+      title: 'Booking cancelled',
+      message: `Your booking for ${updated.facilityName} on ${updated.date} at ${String(updated.hour).padStart(2, '0')}:00 was cancelled by an administrator.`,
+      link: updated.facilityType === 'library_room' ? '/library' : '/sports',
+    });
+  }
+  return updated;
 }
 
 module.exports = { getAvailability, create, listMine, listAll, cancel };

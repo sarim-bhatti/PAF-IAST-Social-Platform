@@ -2,6 +2,7 @@ const { pool } = require('../../config/db');
 const HttpError = require('../../utils/httpError');
 const { logAction } = require('../../utils/audit');
 const { nowInPakistan } = require('../../utils/time');
+const { notify, notifyMany } = require('../../utils/notify');
 
 const SELECT_EVENT = `
   SELECT e.id, e.society_id, e.title, e.description, e.venue, e.capacity, e.status,
@@ -91,6 +92,15 @@ async function create(user, data) {
   return getOne(result.insertId, user.id);
 }
 
+// People who are currently registered for an event.
+async function registeredUserIds(eventId) {
+  const [rows] = await pool.query(
+    "SELECT user_id FROM event_registrations WHERE event_id = :eventId AND status = 'registered'",
+    { eventId }
+  );
+  return rows.map((r) => r.user_id);
+}
+
 async function update(user, id, data) {
   const current = await getOne(id, user.id);
   if (!(await canManage(user, current.societyId))) {
@@ -104,6 +114,8 @@ async function update(user, id, data) {
   const startsAt = data.startsAt ?? current.startsAt;
   if (data.startsAt && startsAt <= nowStamp()) throw new HttpError(400, 'Event must start in the future.');
 
+  const newStatus = data.status ?? current.status;
+
   await pool.query(
     `UPDATE events SET title = :title, description = :description, venue = :venue,
             starts_at = :startsAt, capacity = :capacity, status = :status WHERE id = :id`,
@@ -114,10 +126,26 @@ async function update(user, id, data) {
       venue: data.venue ?? current.venue,
       startsAt: startsAt.replace('T', ' '),
       capacity,
-      status: data.status ?? current.status,
+      status: newStatus,
     }
   );
   await logAction({ userId: user.id, action: 'event.update', targetType: 'event', targetId: id });
+
+  // Tell the registered people about a cancellation or an important change.
+  const cancelledNow = newStatus === 'cancelled' && current.status !== 'cancelled';
+  const changed =
+    newStatus === 'published' &&
+    ((data.title && data.title !== current.title) ||
+      (data.venue && data.venue !== current.venue) ||
+      (data.startsAt && data.startsAt !== current.startsAt));
+
+  if (cancelledNow || changed) {
+    const ids = (await registeredUserIds(id)).filter((uid) => uid !== user.id);
+    await notifyMany(ids, cancelledNow
+      ? { type: 'event.cancelled', title: 'Event cancelled', message: `"${current.title}" has been cancelled.`, link: '/societies' }
+      : { type: 'event.updated', title: 'Event updated', message: `"${data.title ?? current.title}" has new details. Please check the time and venue.`, link: '/societies' });
+  }
+
   return getOne(id, user.id);
 }
 
@@ -172,6 +200,14 @@ async function register(user, eventId) {
     }
 
     await connection.commit();
+
+    await logAction({ userId: user.id, action: 'event.register', targetType: 'event', targetId: eventId });
+    await notify(user.id, {
+      type: 'event.registered',
+      title: 'Registration confirmed',
+      message: `You are registered for "${event.title}".`,
+      link: '/societies',
+    });
   } catch (err) {
     await connection.rollback();
     if (err.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'You are already registered for this event.');
@@ -180,7 +216,6 @@ async function register(user, eventId) {
     connection.release();
   }
 
-  await logAction({ userId: user.id, action: 'event.register', targetType: 'event', targetId: eventId });
   return getOne(eventId, user.id);
 }
 
