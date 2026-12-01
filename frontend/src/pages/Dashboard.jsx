@@ -4,6 +4,7 @@ import api from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { todayInPakistan, prettyDate, hourRange } from '../utils/dates.js'
 import { todayDayNumber, itemIsOnDay } from '../utils/menuDay.js'
+import { QUICK_LINKS } from '../utils/links.js'
 
 function prettyStart(startsAt) {
   const d = new Date(startsAt)
@@ -51,6 +52,7 @@ export default function Dashboard() {
 
   const shownEvents = events.filter((e) => e.status === 'published').slice(0, 3)
   const registeredCount = events.filter((e) => e.myStatus === 'registered' && e.status === 'published').length
+  const links = QUICK_LINKS.filter((l) => l.url)
 
   return (
     <>
@@ -137,6 +139,22 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      {links.length > 0 && (
+        <section className="card">
+          <h2 className="card-title">Official links</h2>
+          <p className="page-sub">These open the official services in a new tab. This platform is not an official university system.</p>
+          {links.map((l) => (
+            <div className="row" key={l.label}>
+              <div>
+                <div className="row-title">{l.label}</div>
+                <div className="row-sub">{l.note}</div>
+              </div>
+              <a className="btn btn-small btn-light" href={l.url} target="_blank" rel="noopener noreferrer">Open</a>
+            </div>
+          ))}
+        </section>
+      )}
     </>
   )
 }
