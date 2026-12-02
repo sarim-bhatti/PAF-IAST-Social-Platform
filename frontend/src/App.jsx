@@ -23,6 +23,7 @@ import NotificationsPage from './pages/NotificationsPage.jsx'
 import SocietiesEvents from './pages/SocietiesEvents.jsx'
 import SportsBooking from './pages/SportsBooking.jsx'
 import LibraryRooms from './pages/LibraryRooms.jsx'
+import BloodPage from './pages/BloodPage.jsx'
 
 export default function App() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="sports" element={<SportsBooking />} />
           <Route path="library" element={<LibraryRooms />} />
           <Route path="menus" element={<MenusPage />} />
+          <Route path="blood" element={<BloodPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
 
           <Route element={<OrganiserRoute />}>

@@ -11,6 +11,7 @@ const links = [
   { to: '/sports', label: 'Sports Booking', icon: 'sports' },
   { to: '/library', label: 'Library Rooms', icon: 'library' },
   { to: '/menus', label: 'Menus', icon: 'menu' },
+  { to: '/blood', label: 'Blood Donors', icon: 'groups' },
 ]
 
 const navClass = ({ isActive }) => `nav${isActive ? ' active' : ''}`
@@ -102,7 +103,6 @@ export default function Sidebar() {
       )}
 
       <div className="side-label">COMING IN LATER PHASES</div>
-      <span className="nav soon">Blood Donors</span>
       <span className="nav soon">Home Food Orders</span>
       <span className="nav soon">Transport</span>
     </aside>
