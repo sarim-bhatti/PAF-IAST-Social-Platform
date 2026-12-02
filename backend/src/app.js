@@ -18,6 +18,7 @@ const settingsRoutes = require('./modules/settings/settings.routes');
 const auditRoutes = require('./modules/audit/audit.routes');
 const menuRoutes = require('./modules/menus/menus.routes');
 const notificationRoutes = require('./modules/notifications/notifications.routes');
+const announcementRoutes = require('./modules/announcements/announcements.routes');
 
 const app = express();
 
@@ -49,6 +50,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/menus', menuRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/announcements', announcementRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

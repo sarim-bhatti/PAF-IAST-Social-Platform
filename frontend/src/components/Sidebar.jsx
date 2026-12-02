@@ -48,6 +48,10 @@ export default function Sidebar() {
             <Icon name="groups" />
             Manage events
           </NavLink>
+          <NavLink to="/manage/announcements" className={navClass}>
+            <Icon name="menu" />
+            Manage announcements
+          </NavLink>
         </>
       )}
 

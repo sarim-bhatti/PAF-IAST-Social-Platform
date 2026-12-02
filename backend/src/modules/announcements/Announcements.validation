@@ -1,0 +1,16 @@
+const { z } = require('zod');
+
+const title = z.string().trim().min(3, 'Title must be at least 3 characters.').max(150, 'Title is too long.');
+const body = z.string().trim().min(3, 'Message must be at least 3 characters.').max(1000, 'Message is too long (1000 characters at most).');
+
+const announcementSchema = z.object({
+  societyId: z.number({ message: 'Society is required.' }).int().min(1),
+  title,
+  body,
+});
+
+const announcementUpdateSchema = z
+  .object({ title: title.optional(), body: body.optional() })
+  .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update.' });
+
+module.exports = { announcementSchema, announcementUpdateSchema };

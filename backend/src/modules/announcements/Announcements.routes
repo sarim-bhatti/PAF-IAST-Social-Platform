@@ -1,0 +1,18 @@
+const express = require('express');
+const controller = require('./announcements.controller');
+const validate = require('../../middleware/validate');
+const authenticate = require('../../middleware/authenticate');
+const { requireRoles } = require('../../middleware/authorize');
+const { announcementSchema, announcementUpdateSchema } = require('./announcements.validation');
+
+const router = express.Router();
+const organisers = requireRoles('admin', 'society_rep');
+
+router.use(authenticate);
+
+router.get('/', controller.list);
+router.post('/', organisers, validate(announcementSchema), controller.create);
+router.patch('/:id', organisers, validate(announcementUpdateSchema), controller.update);
+router.delete('/:id', organisers, controller.remove);
+
+module.exports = router;

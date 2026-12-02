@@ -16,6 +16,7 @@ import AdminBookings from './pages/AdminBookings.jsx'
 import AdminAudit from './pages/AdminAudit.jsx'
 import AdminSettings from './pages/AdminSettings.jsx'
 import ManageEvents from './pages/ManageEvents.jsx'
+import ManageAnnouncements from './pages/ManageAnnouncements.jsx'
 import ManageMenus from './pages/ManageMenus.jsx'
 import MenusPage from './pages/MenusPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
@@ -40,6 +41,7 @@ export default function App() {
 
           <Route element={<OrganiserRoute />}>
             <Route path="manage/events" element={<ManageEvents />} />
+            <Route path="manage/announcements" element={<ManageAnnouncements />} />
           </Route>
 
           <Route element={<MenuManagerRoute />}>
