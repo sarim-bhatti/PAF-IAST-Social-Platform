@@ -2,10 +2,13 @@ const { pool } = require('../../config/db');
 const HttpError = require('../../utils/httpError');
 const { logAction } = require('../../utils/audit');
 const { nowInPakistan } = require('../../utils/time');
+const { notify, notifyMany } = require('../../utils/notify');
 
 const SELECT_EVENT = `
   SELECT e.id, e.society_id, e.title, e.description, e.venue, e.capacity, e.status,
+         e.eligibility, e.external_url,
          DATE_FORMAT(e.starts_at, '%Y-%m-%dT%H:%i') AS starts_at,
+         DATE_FORMAT(e.registration_deadline, '%Y-%m-%dT%H:%i') AS registration_deadline,
          s.name AS society_name,
          (SELECT COUNT(*) FROM event_registrations er
             WHERE er.event_id = e.id AND er.status = 'registered') AS registered_count,
@@ -22,6 +25,11 @@ function toEvent(row) {
     description: row.description,
     venue: row.venue,
     startsAt: row.starts_at,
+    registrationDeadline: row.registration_deadline || null,
+    externalUrl: row.external_url || null,
+    eligibility: row.eligibility || null,
+    // true when the deadline has passed (students can no longer register here)
+    registrationClosed: Boolean(row.registration_deadline) && row.registration_deadline <= nowStamp(),
     capacity: row.capacity,
     status: row.status,
     registeredCount: Number(row.registered_count),
@@ -73,10 +81,16 @@ async function create(user, data) {
     throw new HttpError(403, 'You can only create events for your own society.');
   }
   if (data.startsAt <= nowStamp()) throw new HttpError(400, 'Event must start in the future.');
+  const deadline = data.registrationDeadline || null;
+  if (deadline && deadline > data.startsAt) {
+    throw new HttpError(400, 'Registration deadline must be before the event starts.');
+  }
 
   const [result] = await pool.query(
-    `INSERT INTO events (society_id, title, description, venue, starts_at, capacity, created_by)
-     VALUES (:societyId, :title, :description, :venue, :startsAt, :capacity, :userId)`,
+    `INSERT INTO events (society_id, title, description, venue, starts_at, capacity, created_by,
+                         registration_deadline, external_url, eligibility)
+     VALUES (:societyId, :title, :description, :venue, :startsAt, :capacity, :userId,
+             :deadline, :externalUrl, :eligibility)`,
     {
       societyId: data.societyId,
       title: data.title,
@@ -85,10 +99,22 @@ async function create(user, data) {
       startsAt: data.startsAt.replace('T', ' '),
       capacity: data.capacity || null,
       userId: user.id,
+      deadline: deadline ? deadline.replace('T', ' ') : null,
+      externalUrl: data.externalUrl || null,
+      eligibility: data.eligibility || null,
     }
   );
   await logAction({ userId: user.id, action: 'event.create', targetType: 'event', targetId: result.insertId });
   return getOne(result.insertId, user.id);
+}
+
+// People who are currently registered for an event.
+async function registeredUserIds(eventId) {
+  const [rows] = await pool.query(
+    "SELECT user_id FROM event_registrations WHERE event_id = :eventId AND status = 'registered'",
+    { eventId }
+  );
+  return rows.map((r) => r.user_id);
 }
 
 async function update(user, id, data) {
@@ -104,9 +130,21 @@ async function update(user, id, data) {
   const startsAt = data.startsAt ?? current.startsAt;
   if (data.startsAt && startsAt <= nowStamp()) throw new HttpError(400, 'Event must start in the future.');
 
+  const newStatus = data.status ?? current.status;
+
+  // Empty text clears the field; a missing field keeps the old value.
+  const deadline = data.registrationDeadline !== undefined ? data.registrationDeadline || null : current.registrationDeadline;
+  const externalUrl = data.externalUrl !== undefined ? data.externalUrl || null : current.externalUrl;
+  const eligibility = data.eligibility !== undefined ? data.eligibility || null : current.eligibility;
+  if (deadline && deadline > startsAt) {
+    throw new HttpError(400, 'Registration deadline must be before the event starts.');
+  }
+
   await pool.query(
     `UPDATE events SET title = :title, description = :description, venue = :venue,
-            starts_at = :startsAt, capacity = :capacity, status = :status WHERE id = :id`,
+            starts_at = :startsAt, capacity = :capacity, status = :status,
+            registration_deadline = :deadline, external_url = :externalUrl, eligibility = :eligibility
+     WHERE id = :id`,
     {
       id,
       title: data.title ?? current.title,
@@ -114,10 +152,29 @@ async function update(user, id, data) {
       venue: data.venue ?? current.venue,
       startsAt: startsAt.replace('T', ' '),
       capacity,
-      status: data.status ?? current.status,
+      status: newStatus,
+      deadline: deadline ? deadline.replace('T', ' ') : null,
+      externalUrl,
+      eligibility,
     }
   );
   await logAction({ userId: user.id, action: 'event.update', targetType: 'event', targetId: id });
+
+  // Tell the registered people about a cancellation or an important change.
+  const cancelledNow = newStatus === 'cancelled' && current.status !== 'cancelled';
+  const changed =
+    newStatus === 'published' &&
+    ((data.title && data.title !== current.title) ||
+      (data.venue && data.venue !== current.venue) ||
+      (data.startsAt && data.startsAt !== current.startsAt));
+
+  if (cancelledNow || changed) {
+    const ids = (await registeredUserIds(id)).filter((uid) => uid !== user.id);
+    await notifyMany(ids, cancelledNow
+      ? { type: 'event.cancelled', title: 'Event cancelled', message: `"${current.title}" has been cancelled.`, link: '/societies' }
+      : { type: 'event.updated', title: 'Event updated', message: `"${data.title ?? current.title}" has new details. Please check the time and venue.`, link: '/societies' });
+  }
+
   return getOne(id, user.id);
 }
 
@@ -131,11 +188,20 @@ async function register(user, eventId) {
     await connection.beginTransaction();
 
     // Lock the event row so the last seat cannot be taken twice.
-    const [events] = await connection.query('SELECT * FROM events WHERE id = :id FOR UPDATE', { id: eventId });
+    const [events] = await connection.query(
+      "SELECT *, DATE_FORMAT(registration_deadline, '%Y-%m-%dT%H:%i') AS deadline_str FROM events WHERE id = :id FOR UPDATE",
+      { id: eventId }
+    );
     if (events.length === 0) throw new HttpError(404, 'Event not found.');
     const event = events[0];
 
     if (event.status !== 'published') throw new HttpError(409, 'This event has been cancelled.');
+    if (event.external_url) {
+      throw new HttpError(409, 'Registration for this event is on an external website. Use the registration link.');
+    }
+    if (event.deadline_str && event.deadline_str <= nowStamp()) {
+      throw new HttpError(409, 'The registration deadline for this event has passed.');
+    }
     const startsAt = new Date(event.starts_at);
     const stamp = nowStamp();
     const startStr = `${startsAt.getFullYear()}-${String(startsAt.getMonth() + 1).padStart(2, '0')}-${String(
@@ -172,6 +238,14 @@ async function register(user, eventId) {
     }
 
     await connection.commit();
+
+    await logAction({ userId: user.id, action: 'event.register', targetType: 'event', targetId: eventId });
+    await notify(user.id, {
+      type: 'event.registered',
+      title: 'Registration confirmed',
+      message: `You are registered for "${event.title}".`,
+      link: '/societies',
+    });
   } catch (err) {
     await connection.rollback();
     if (err.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'You are already registered for this event.');
@@ -180,7 +254,6 @@ async function register(user, eventId) {
     connection.release();
   }
 
-  await logAction({ userId: user.id, action: 'event.register', targetType: 'event', targetId: eventId });
   return getOne(eventId, user.id);
 }
 

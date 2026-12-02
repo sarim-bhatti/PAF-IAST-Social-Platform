@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import api, { getErrorMessages } from '../api/client.js'
 
-const EMPTY = { societyId: '', title: '', description: '', venue: '', startsAt: '', capacity: '' }
+const EMPTY = {
+  societyId: '', title: '', description: '', venue: '', startsAt: '', capacity: '',
+  registrationDeadline: '', externalUrl: '', eligibility: '',
+}
 
 function prettyStart(startsAt) {
   const d = new Date(startsAt)
@@ -45,6 +48,9 @@ export default function ManageEvents() {
     setForm({
       societyId: String(ev.societyId), title: ev.title, description: ev.description || '',
       venue: ev.venue, startsAt: ev.startsAt, capacity: ev.capacity === null ? '' : String(ev.capacity),
+      registrationDeadline: ev.registrationDeadline || '',
+      externalUrl: ev.externalUrl || '',
+      eligibility: ev.eligibility || '',
     })
     setErrors([])
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -66,6 +72,12 @@ export default function ManageEvents() {
     if (form.capacity !== '' && (!Number.isInteger(Number(form.capacity)) || Number(form.capacity) < 1)) {
       problems.push('Capacity must be a whole number of at least 1, or left empty for unlimited.')
     }
+    if (form.registrationDeadline && form.startsAt && form.registrationDeadline > form.startsAt) {
+      problems.push('Registration deadline must be before the event starts.')
+    }
+    if (form.externalUrl.trim() && !/^https?:\/\/\S+$/.test(form.externalUrl.trim())) {
+      problems.push('Registration link must start with http:// or https://')
+    }
     if (problems.length > 0) {
       setErrors(problems)
       return
@@ -78,6 +90,9 @@ export default function ManageEvents() {
       venue: form.venue.trim(),
       startsAt: form.startsAt,
       capacity: form.capacity === '' ? null : Number(form.capacity),
+      registrationDeadline: form.registrationDeadline || null,
+      externalUrl: form.externalUrl.trim() || null,
+      eligibility: form.eligibility.trim() || null,
     }
     try {
       if (editingId) await api.patch(`/events/${editingId}`, body)
@@ -143,7 +158,18 @@ export default function ManageEvents() {
               <input type="datetime-local" value={form.startsAt} onChange={update('startsAt')} /></label>
             <label className="field"><span>Capacity (empty = unlimited)</span>
               <input type="number" min="1" value={form.capacity} onChange={update('capacity')} /></label>
+            <label className="field"><span>Registration deadline (optional)</span>
+              <input type="datetime-local" value={form.registrationDeadline} onChange={update('registrationDeadline')} /></label>
+            <label className="field"><span>Who can join (optional)</span>
+              <input value={form.eligibility} onChange={update('eligibility')} placeholder="Computer Science students only" /></label>
+            <label className="field"><span>External registration link (optional)</span>
+              <input type="url" value={form.externalUrl} onChange={update('externalUrl')} placeholder="https://forms.gle/..." /></label>
           </div>
+          {form.externalUrl.trim() && (
+            <div className="row-sub">
+              With an external link, students register on that website. The built-in Register button is turned off for this event.
+            </div>
+          )}
           <label className="field"><span>Description (optional)</span>
             <input value={form.description} onChange={update('description')} /></label>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -164,10 +190,17 @@ export default function ManageEvents() {
             <tbody>
               {events.map((ev) => (
                 <tr key={ev.id}>
-                  <td>{ev.title}<div className="row-sub">{ev.venue}</div></td>
+                  <td>
+                    {ev.title}
+                    <div className="row-sub">{ev.venue}</div>
+                    {ev.externalUrl && <div className="row-sub">Registration on an external website</div>}
+                  </td>
                   <td>{ev.societyName}</td>
-                  <td>{prettyStart(ev.startsAt)}</td>
-                  <td>{ev.registeredCount}{ev.capacity !== null ? ` / ${ev.capacity}` : ''}</td>
+                  <td>
+                    {prettyStart(ev.startsAt)}
+                    {ev.registrationDeadline && <div className="row-sub">Register by {prettyStart(ev.registrationDeadline)}</div>}
+                  </td>
+                  <td>{ev.externalUrl ? '-' : `${ev.registeredCount}${ev.capacity !== null ? ` / ${ev.capacity}` : ''}`}</td>
                   <td><span className={`badge ${ev.status === 'published' ? 'green' : 'red'}`}>{ev.status}</span></td>
                   <td>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

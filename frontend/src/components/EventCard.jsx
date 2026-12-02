@@ -11,6 +11,7 @@ export default function EventCard({ event, canRegister, busy, onRegister, onCanc
   const isPast = new Date(event.startsAt) <= new Date()
   const isFull = event.seatsLeft === 0
   const registered = event.myStatus === 'registered'
+  const external = Boolean(event.externalUrl)
 
   let action
   if (registered) {
@@ -23,6 +24,15 @@ export default function EventCard({ event, canRegister, busy, onRegister, onCanc
     action = <button className="btn" type="button" disabled>Event cancelled</button>
   } else if (isPast) {
     action = <button className="btn" type="button" disabled>Event started</button>
+  } else if (event.registrationClosed) {
+    action = <button className="btn" type="button" disabled>Registration closed</button>
+  } else if (external) {
+    // Registration happens on another website (for example a Google Form).
+    action = (
+      <a className="btn" href={event.externalUrl} target="_blank" rel="noopener noreferrer">
+        Register on the website
+      </a>
+    )
   } else if (isFull) {
     action = <button className="btn" type="button" disabled>Event full</button>
   } else {
@@ -46,11 +56,20 @@ export default function EventCard({ event, canRegister, busy, onRegister, onCanc
       <div className="row-sub">{prettyStart(event.startsAt)} · {event.venue}</div>
       {event.description && <p style={{ margin: 0, fontSize: 14 }}>{event.description}</p>}
 
-      <div className="row-sub">
-        {event.capacity === null
-          ? `${event.registeredCount} registered (unlimited seats)`
-          : `${event.registeredCount} registered · ${event.seatsLeft} seat${event.seatsLeft === 1 ? '' : 's'} left`}
-      </div>
+      {event.eligibility && <div className="row-sub">Who can join: {event.eligibility}</div>}
+      {event.registrationDeadline && (
+        <div className="row-sub">Register by: {prettyStart(event.registrationDeadline)}</div>
+      )}
+
+      {external ? (
+        <div className="row-sub">Registration for this event is done on an external website.</div>
+      ) : (
+        <div className="row-sub">
+          {event.capacity === null
+            ? `${event.registeredCount} registered (unlimited seats)`
+            : `${event.registeredCount} registered · ${event.seatsLeft} seat${event.seatsLeft === 1 ? '' : 's'} left`}
+        </div>
+      )}
 
       <div>{action}</div>
     </article>
