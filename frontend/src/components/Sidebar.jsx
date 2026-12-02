@@ -91,6 +91,10 @@ export default function Sidebar() {
             <Icon name="groups" />
             Manage societies
           </NavLink>
+          <NavLink to="/admin/blood" className={navClass}>
+            <Icon name="groups" />
+            Blood donors (admin)
+          </NavLink>
           <NavLink to="/admin/audit" className={navClass}>
             <Icon name="menu" />
             Audit log

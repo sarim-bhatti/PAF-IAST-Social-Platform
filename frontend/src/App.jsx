@@ -15,6 +15,7 @@ import AdminSocieties from './pages/AdminSocieties.jsx'
 import AdminBookings from './pages/AdminBookings.jsx'
 import AdminAudit from './pages/AdminAudit.jsx'
 import AdminSettings from './pages/AdminSettings.jsx'
+import AdminBlood from './pages/AdminBlood.jsx'
 import ManageEvents from './pages/ManageEvents.jsx'
 import ManageAnnouncements from './pages/ManageAnnouncements.jsx'
 import ManageMenus from './pages/ManageMenus.jsx'
@@ -58,6 +59,7 @@ export default function App() {
           <Route element={<AdminRoute />}>
             <Route path="admin/users" element={<AdminUsers />} />
             <Route path="admin/societies" element={<AdminSocieties />} />
+            <Route path="admin/blood" element={<AdminBlood />} />
             <Route path="admin/audit" element={<AdminAudit />} />
             <Route path="admin/settings" element={<AdminSettings />} />
           </Route>
