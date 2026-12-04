@@ -27,8 +27,9 @@ import SocietiesEvents from './pages/SocietiesEvents.jsx'
 import SportsBooking from './pages/SportsBooking.jsx'
 import LibraryRooms from './pages/LibraryRooms.jsx'
 import BloodPage from './pages/BloodPage.jsx'
-import FoodProvider from './pages/FoodProvider.jsx'
-import FoodApprovals from './pages/FoodApprovals.jsx'
+import HomeFood from './pages/HomeFood.jsx'
+import HomeFoodProvider from './pages/HomeFoodProvider.jsx'
+import ManageHomeFood from './pages/ManageHomeFood.jsx'
 
 export default function App() {
   return (
@@ -44,7 +45,8 @@ export default function App() {
           <Route path="library" element={<LibraryRooms />} />
           <Route path="menus" element={<MenusPage />} />
           <Route path="blood" element={<BloodPage />} />
-          <Route path="food/provider" element={<FoodProvider />} />
+          <Route path="home-food" element={<HomeFood />} />
+          <Route path="home-food/provider" element={<HomeFoodProvider />} />
           <Route path="notifications" element={<NotificationsPage />} />
 
           <Route element={<OrganiserRoute />}>
@@ -57,7 +59,7 @@ export default function App() {
           </Route>
 
           <Route element={<FoodStaffRoute />}>
-            <Route path="admin/food" element={<FoodApprovals />} />
+            <Route path="manage/home-food" element={<ManageHomeFood />} />
           </Route>
 
           <Route element={<ManagerRoute />}>

@@ -44,14 +44,18 @@ export default function Sidebar() {
       </a>
 
       <div className="side-label">HOME FOOD</div>
-      <NavLink to="/food/provider" className={navClass}>
+      <NavLink to="/home-food" className={navClass}>
         <Icon name="menu" />
+        Home food
+      </NavLink>
+      <NavLink to="/home-food/provider" className={navClass}>
+        <Icon name="home" />
         My kitchen
       </NavLink>
       {isFoodStaff && (
-        <NavLink to="/admin/food" className={navClass}>
+        <NavLink to="/manage/home-food" className={navClass}>
           <Icon name="groups" />
-          Food approvals
+          Manage home food
         </NavLink>
       )}
 
@@ -124,7 +128,6 @@ export default function Sidebar() {
       )}
 
       <div className="side-label">COMING IN LATER PHASES</div>
-      <span className="nav soon">Home Food Orders</span>
       <span className="nav soon">Transport</span>
     </aside>
   )
