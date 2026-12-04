@@ -10,7 +10,7 @@ export default function Layout() {
         <Topbar />
         <Outlet />
         <footer className="footer-note">
-          Student-built project. Not an official PAF-IAST service. Sample data shown for now.
+          Student-built project. Not an official PAF-IAST service.
         </footer>
       </div>
     </div>
