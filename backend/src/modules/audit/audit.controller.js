@@ -2,7 +2,7 @@ const service = require('./audit.service');
 const HttpError = require('../../utils/httpError');
 
 // Only these areas are allowed in the filter (keeps the query safe).
-const AREAS = ['user', 'society', 'event', 'facility', 'reservation', 'settings', 'menu', 'blood', 'block'];
+const AREAS = ['user', 'society', 'event', 'facility', 'reservation', 'settings', 'menu', 'blood', 'block', 'food'];
 
 async function list(req, res) {
   const area = req.query.area ? String(req.query.area) : null;

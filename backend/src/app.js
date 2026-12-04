@@ -21,6 +21,7 @@ const notificationRoutes = require('./modules/notifications/notifications.routes
 const announcementRoutes = require('./modules/announcements/announcements.routes');
 const bloodRoutes = require('./modules/blood/blood.routes');
 const blockRoutes = require('./modules/blocks/blocks.routes');
+const foodRoutes = require('./modules/food/food.routes');
 
 const app = express();
 
@@ -55,6 +56,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/announcements', announcementRoutes);
 app.use('/api/blood', bloodRoutes);
 app.use('/api/blocks', blockRoutes);
+app.use('/api/food', foodRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
