@@ -22,6 +22,7 @@ export default function Sidebar() {
   const isOrganiser = isAdmin || user.role === 'society_rep'
   const isManager = isAdmin || user.role === 'facility_admin'
   const isMenuManager = isAdmin || user.role === 'mess_manager'
+  const isFoodStaff = isAdmin || user.role === 'home_food_coordinator'
 
   return (
     <aside className="side">
@@ -41,6 +42,18 @@ export default function Sidebar() {
         <Icon name="link" />
         Campus Connect
       </a>
+
+      <div className="side-label">HOME FOOD</div>
+      <NavLink to="/food/provider" className={navClass}>
+        <Icon name="menu" />
+        My kitchen
+      </NavLink>
+      {isFoodStaff && (
+        <NavLink to="/admin/food" className={navClass}>
+          <Icon name="groups" />
+          Food approvals
+        </NavLink>
+      )}
 
       {isOrganiser && (
         <>

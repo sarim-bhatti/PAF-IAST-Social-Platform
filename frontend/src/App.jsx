@@ -5,6 +5,7 @@ import AdminRoute from './components/AdminRoute.jsx'
 import ManagerRoute from './components/ManagerRoute.jsx'
 import MenuManagerRoute from './components/MenuManagerRoute.jsx'
 import OrganiserRoute from './components/OrganiserRoute.jsx'
+import FoodStaffRoute from './components/FoodStaffRoute.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import Login from './pages/Login.jsx'
@@ -26,6 +27,8 @@ import SocietiesEvents from './pages/SocietiesEvents.jsx'
 import SportsBooking from './pages/SportsBooking.jsx'
 import LibraryRooms from './pages/LibraryRooms.jsx'
 import BloodPage from './pages/BloodPage.jsx'
+import FoodProvider from './pages/FoodProvider.jsx'
+import FoodApprovals from './pages/FoodApprovals.jsx'
 
 export default function App() {
   return (
@@ -41,6 +44,7 @@ export default function App() {
           <Route path="library" element={<LibraryRooms />} />
           <Route path="menus" element={<MenusPage />} />
           <Route path="blood" element={<BloodPage />} />
+          <Route path="food/provider" element={<FoodProvider />} />
           <Route path="notifications" element={<NotificationsPage />} />
 
           <Route element={<OrganiserRoute />}>
@@ -50,6 +54,10 @@ export default function App() {
 
           <Route element={<MenuManagerRoute />}>
             <Route path="manage/menus" element={<ManageMenus />} />
+          </Route>
+
+          <Route element={<FoodStaffRoute />}>
+            <Route path="admin/food" element={<FoodApprovals />} />
           </Route>
 
           <Route element={<ManagerRoute />}>

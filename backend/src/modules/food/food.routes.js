@@ -1,5 +1,6 @@
 const express = require('express');
 const controller = require('./food.controller');
+const providerGroups = require('./food.providerGroups');
 const validate = require('../../middleware/validate');
 const authenticate = require('../../middleware/authenticate');
 const { requireRoles } = require('../../middleware/authorize');
@@ -15,6 +16,7 @@ router.put('/provider/me', validate(providerSchema), controller.saveMyProvider);
 router.get('/provider/items', controller.listMyItems);
 router.post('/provider/items', validate(itemSchema), controller.addItem);
 router.patch('/provider/items/:id', validate(itemUpdateSchema), controller.updateItem);
+router.get('/provider/groups', providerGroups.list);
 
 // Browsing
 router.get('/providers', controller.listProviders);
