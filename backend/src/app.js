@@ -19,8 +19,8 @@ const auditRoutes = require('./modules/audit/audit.routes');
 const menuRoutes = require('./modules/menus/menus.routes');
 const notificationRoutes = require('./modules/notifications/notifications.routes');
 const announcementRoutes = require('./modules/announcements/announcements.routes');
-const homeFoodRoutes = require('./modules/homefood/homefood.routes');
 const bloodRoutes = require('./modules/blood/blood.routes');
+const blockRoutes = require('./modules/blocks/blocks.routes');
 
 const app = express();
 
@@ -53,8 +53,8 @@ app.use('/api/audit', auditRoutes);
 app.use('/api/menus', menuRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/announcements', announcementRoutes);
-app.use('/api/home-food', homeFoodRoutes);
 app.use('/api/blood', bloodRoutes);
+app.use('/api/blocks', blockRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

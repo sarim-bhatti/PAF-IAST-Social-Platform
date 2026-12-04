@@ -16,6 +16,7 @@ import AdminBookings from './pages/AdminBookings.jsx'
 import AdminAudit from './pages/AdminAudit.jsx'
 import AdminSettings from './pages/AdminSettings.jsx'
 import AdminBlood from './pages/AdminBlood.jsx'
+import ManageBlocks from './pages/ManageBlocks.jsx'
 import ManageEvents from './pages/ManageEvents.jsx'
 import ManageAnnouncements from './pages/ManageAnnouncements.jsx'
 import ManageMenus from './pages/ManageMenus.jsx'
@@ -25,8 +26,7 @@ import SocietiesEvents from './pages/SocietiesEvents.jsx'
 import SportsBooking from './pages/SportsBooking.jsx'
 import LibraryRooms from './pages/LibraryRooms.jsx'
 import BloodPage from './pages/BloodPage.jsx'
-import HomeFoodProvider from './pages/HomeFoodProvider.jsx'
-import ManageHomeFood from './pages/ManageHomeFood.jsx'
+
 export default function App() {
   return (
     <Routes>
@@ -42,8 +42,6 @@ export default function App() {
           <Route path="menus" element={<MenusPage />} />
           <Route path="blood" element={<BloodPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="home-food/provider" element={<HomeFoodProvider />} />
-<Route path="manage/home-food" element={<ManageHomeFood />} />
 
           <Route element={<OrganiserRoute />}>
             <Route path="manage/events" element={<ManageEvents />} />
@@ -57,6 +55,7 @@ export default function App() {
           <Route element={<ManagerRoute />}>
             <Route path="admin/facilities" element={<AdminFacilities />} />
             <Route path="admin/bookings" element={<AdminBookings />} />
+            <Route path="admin/blocks" element={<ManageBlocks />} />
           </Route>
 
           <Route element={<AdminRoute />}>

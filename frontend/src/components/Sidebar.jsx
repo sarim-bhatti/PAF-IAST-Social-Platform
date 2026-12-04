@@ -6,13 +6,11 @@ import { useAuth } from '../context/AuthContext.jsx'
 const CAMPUS_CONNECT_URL = import.meta.env.VITE_CAMPUS_CONNECT_URL || '#'
 
 const links = [
-
   { to: '/', label: 'Dashboard', icon: 'home', end: true },
   { to: '/societies', label: 'Societies & Events', icon: 'groups' },
   { to: '/sports', label: 'Sports Booking', icon: 'sports' },
   { to: '/library', label: 'Library Rooms', icon: 'library' },
   { to: '/menus', label: 'Menus', icon: 'menu' },
-  { to: '/home-food', label: 'Home Food', icon: 'menu' },
   { to: '/blood', label: 'Blood Donors', icon: 'groups' },
 ]
 
@@ -24,7 +22,7 @@ export default function Sidebar() {
   const isOrganiser = isAdmin || user.role === 'society_rep'
   const isManager = isAdmin || user.role === 'facility_admin'
   const isMenuManager = isAdmin || user.role === 'mess_manager'
-const isFoodStaff = isAdmin || user.role === 'home_food_coordinator'
+
   return (
     <aside className="side">
       <div className="brand">
@@ -60,19 +58,7 @@ const isFoodStaff = isAdmin || user.role === 'home_food_coordinator'
 
       {isMenuManager && (
         <>
-        
           <div className="side-label">FOOD</div>
-          <div className="side-label">HOME FOOD</div>
-<NavLink to="/home-food/provider" className={navClass}>
-  <Icon name="menu" />
-  Home food kitchen
-</NavLink>
-{isFoodStaff && (
-  <NavLink to="/manage/home-food" className={navClass}>
-    <Icon name="menu" />
-    Manage home food
-  </NavLink>
-)}
           <NavLink to="/manage/menus" className={navClass}>
             <Icon name="menu" />
             Manage menus
@@ -90,6 +76,10 @@ const isFoodStaff = isAdmin || user.role === 'home_food_coordinator'
           <NavLink to="/admin/bookings" className={navClass}>
             <Icon name="library" />
             Bookings overview
+          </NavLink>
+          <NavLink to="/admin/blocks" className={navClass}>
+            <Icon name="sports" />
+            Block hours
           </NavLink>
         </>
       )}
@@ -121,7 +111,7 @@ const isFoodStaff = isAdmin || user.role === 'home_food_coordinator'
       )}
 
       <div className="side-label">COMING IN LATER PHASES</div>
-      
+      <span className="nav soon">Home Food Orders</span>
       <span className="nav soon">Transport</span>
     </aside>
   )

@@ -48,13 +48,24 @@ async function getAvailability(facilityId, date) {
   );
   const bookedHours = new Set(booked.map((r) => r.slot_hour));
 
+  // Hours blocked by a facility admin (maintenance, events ...). They look "booked" to students.
+  const [blocks] = await pool.query(
+    `SELECT start_hour, end_hour, reason FROM facility_blocks
+     WHERE facility_id = :facilityId AND block_date = :date`,
+    { facilityId, date }
+  );
+  const blockOf = (hour) => blocks.find((b) => hour >= b.start_hour && hour < b.end_hour);
+
   const now = nowInPakistan();
   const slots = [];
   for (let hour = facility.open_hour; hour < facility.close_hour; hour += 1) {
     const inPast = date < now.date || (date === now.date && hour <= now.hour);
+    const block = blockOf(hour);
     slots.push({
       hour,
-      status: bookedHours.has(hour) ? 'booked' : inPast ? 'past' : 'free',
+      status: block || bookedHours.has(hour) ? 'booked' : inPast ? 'past' : 'free',
+      blocked: Boolean(block),
+      blockReason: block ? block.reason : null,
     });
   }
   return { facilityId, date, openHour: facility.open_hour, closeHour: facility.close_hour, slots };
@@ -120,6 +131,14 @@ async function create(user, { facilityId, date, hour }) {
       { facilityId, date, hour }
     );
     if (taken.length > 0) throw new HttpError(409, 'This slot is already booked.');
+
+    // A facility admin may have blocked this hour.
+    const [blocked] = await connection.query(
+      `SELECT reason FROM facility_blocks
+       WHERE facility_id = :facilityId AND block_date = :date AND start_hour <= :hour AND end_hour > :hour`,
+      { facilityId, date, hour }
+    );
+    if (blocked.length > 0) throw new HttpError(409, `This slot is blocked: ${blocked[0].reason}.`);
 
     // The UNIQUE key in the database is the second safety net.
     const [result] = await connection.query(
