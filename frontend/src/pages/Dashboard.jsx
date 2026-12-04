@@ -17,6 +17,7 @@ export default function Dashboard() {
   const [events, setEvents] = useState([])
   const [bookings, setBookings] = useState([])
   const [menuToday, setMenuToday] = useState(null) // { cafeteria: n, mess: n } or null
+  const [announcements, setAnnouncements] = useState([])
 
   useEffect(() => {
     api.get('/health')
@@ -24,6 +25,7 @@ export default function Dashboard() {
       .catch(() => setBackend('offline'))
 
     api.get('/events').then((res) => setEvents(res.data.events)).catch(() => {})
+    api.get('/announcements').then((res) => setAnnouncements(res.data.announcements)).catch(() => {})
 
     const today = todayInPakistan()
     api.get('/reservations/mine')
@@ -136,6 +138,45 @@ export default function Dashboard() {
           <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
             <Link className="btn" to="/sports">Book a facility</Link>
             <Link className="link-btn" to="/sports">Booking history</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="grid2">
+        <div className="card">
+          <div className="card-head">
+            <h2 className="card-title">Latest announcements</h2>
+            <Link className="link-btn" to="/societies">Societies</Link>
+          </div>
+          {announcements.length === 0 ? (
+            <p className="page-sub">No announcements right now.</p>
+          ) : (
+            announcements.slice(0, 3).map((a) => (
+              <div className="row" key={a.id}>
+                <div>
+                  <div className="row-title">{a.title}</div>
+                  <div className="row-sub">{a.societyName} · {prettyStart(a.createdAt)}</div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="card">
+          <h2 className="card-title">Campus services</h2>
+          <div className="row">
+            <div>
+              <div className="row-title">Home food</div>
+              <div className="row-sub">Order together from student kitchens</div>
+            </div>
+            <Link className="btn btn-small btn-light" to="/home-food">Open</Link>
+          </div>
+          <div className="row">
+            <div>
+              <div className="row-title">Blood donors</div>
+              <div className="row-sub">Find or offer help in an emergency</div>
+            </div>
+            <Link className="btn btn-small btn-light" to="/blood">Open</Link>
           </div>
         </div>
       </section>

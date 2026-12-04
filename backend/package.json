@@ -9,7 +9,10 @@
     "test:permissions": "node scripts/testPermissions.js",
     "test:booking": "node scripts/testDoubleBooking.js",
     "test:menus": "node scripts/testMenus.js",
-     "test:homefood": "node scripts/testHomeFood.js"
+    "test:blood": "node scripts/testBlood.js",
+    "test:blocks": "node scripts/testBlocks.js",
+    "test:homefood": "node scripts/testHomeFood.js",
+    "test:all": "npm run test:permissions && npm run test:booking && npm run test:menus && npm run test:blood && npm run test:blocks && npm run test:homefood"
   },
   "keywords": [],
   "author": "",
