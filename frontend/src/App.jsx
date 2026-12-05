@@ -30,6 +30,8 @@ import BloodPage from './pages/BloodPage.jsx'
 import HomeFood from './pages/HomeFood.jsx'
 import HomeFoodProvider from './pages/HomeFoodProvider.jsx'
 import ManageHomeFood from './pages/ManageHomeFood.jsx'
+import Transport from './pages/Transport.jsx'
+import ManageTransport from './pages/ManageTransport.jsx'
 
 export default function App() {
   return (
@@ -45,6 +47,7 @@ export default function App() {
           <Route path="library" element={<LibraryRooms />} />
           <Route path="menus" element={<MenusPage />} />
           <Route path="blood" element={<BloodPage />} />
+          <Route path="carpool" element={<Transport />} />
           <Route path="home-food" element={<HomeFood />} />
           <Route path="home-food/provider" element={<HomeFoodProvider />} />
           <Route path="notifications" element={<NotificationsPage />} />
@@ -69,6 +72,7 @@ export default function App() {
           </Route>
 
           <Route element={<AdminRoute />}>
+          <Route path="admin/transport" element={<ManageTransport />} />
             <Route path="admin/users" element={<AdminUsers />} />
             <Route path="admin/societies" element={<AdminSocieties />} />
             <Route path="admin/blood" element={<AdminBlood />} />

@@ -12,6 +12,7 @@ const links = [
   { to: '/library', label: 'Library Rooms', icon: 'library' },
   { to: '/menus', label: 'Menus', icon: 'menu' },
   { to: '/blood', label: 'Blood Donors', icon: 'groups' },
+  { to: '/carpool', label: 'Transport', icon: 'sports' },
 ]
 
 const navClass = ({ isActive }) => `nav${isActive ? ' active' : ''}`
@@ -124,11 +125,15 @@ export default function Sidebar() {
             <Icon name="home" />
             Settings
           </NavLink>
+          <NavLink to="/admin/transport" className={navClass}>
+  <Icon name="groups" />
+  Manage transport
+</NavLink>
         </>
       )}
 
       <div className="side-label">COMING IN LATER PHASES</div>
-      <span className="nav soon">Transport</span>
+      
     </aside>
   )
 }

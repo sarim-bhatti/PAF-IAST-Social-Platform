@@ -178,6 +178,13 @@ export default function Dashboard() {
             </div>
             <Link className="btn btn-small btn-light" to="/blood">Open</Link>
           </div>
+          <div className="row">
+            <div>
+              <div className="row-title">Transport</div>
+              <div className="row-sub">Share a ride with other students</div>
+            </div>
+            <Link className="btn btn-small btn-light" to="/carpool">Open</Link>
+          </div>
         </div>
       </section>
 
